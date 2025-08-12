@@ -1,151 +1,322 @@
-# TD Python : Tracker et Analyseur de Cryptomonnaies
+# TD Python : Système de Gestion et Analyse de Refuge Animalier 🐕🐈
 **Durée estimée : 2h30 - 3h**
 
 ## 📋 Objectifs pédagogiques
-- Maîtriser les requêtes HTTP et le web scraping
-- Utiliser la programmation orientée objet (POO)
-- Manipuler des données avec pandas
-- Créer des visualisations de données
-- Gérer les erreurs et les exceptions
+- Maîtriser les requêtes HTTP avec plusieurs APIs gratuites
+- Concevoir une architecture orientée objet complexe
+- Analyser des données animalières avec pandas
+- Créer des visualisations pour aide à la décision
+- Implémenter un système de matching adoption
 
 ## 🛠️ Prérequis et installation
 
 ```bash
-pip install requests beautifulsoup4 pandas matplotlib seaborn lxml
+pip install requests pandas matplotlib seaborn pillow faker numpy scikit-learn
 ```
 
 ## 📚 Structure du projet
 
 ```
-crypto_tracker/
+animal_shelter_system/
 │
-├── crypto_scraper.py      # Classes pour le scraping
-├── data_analyzer.py        # Analyse avec pandas
-├── visualizer.py          # Visualisations
-├── main.py                # Programme principal
-└── data/                  # Dossier pour sauvegarder les données
-    └── crypto_data.csv
+├── animal_api.py          # Classes pour interagir avec les APIs
+├── models.py              # Modèles Animal, Shelter, Adopter
+├── data_analyzer.py       # Analyses statistiques avec pandas
+├── matching_system.py     # Système de matching adoption
+├── visualizer.py          # Dashboards et graphiques
+├── main.py               # Programme principal
+└── data/
+    ├── animals.csv       # Base de données des animaux
+    ├── adopters.csv      # Profils des adoptants
+    └── adoptions.csv     # Historique des adoptions
 ```
+
+## 🌟 APIs Gratuites Utilisées
+- **Dog CEO API** : Photos et races de chiens (gratuit, sans clé)
+- **Cat Facts API** : Faits sur les chats (gratuit, sans clé)
+- **HTTP Cat Status** : Images de chats (gratuit, sans clé)
+- **Random Fox API** : Photos de renards (gratuit, sans clé)
+- **Bored API** : Activités pour animaux (adapté, gratuit)
 
 ---
 
-## Partie 1 : Web Scraping avec POO (45 min)
+## Partie 1 : APIs et Modélisation Objet (45 min)
 
-### Exercice 1.1 : Créer la classe de base pour le scraping
+### Exercice 1.1 : Créer les classes pour les APIs
 
-Créez le fichier `crypto_scraper.py` :
+Créez le fichier `animal_api.py` :
 
 ```python
 import requests
-from bs4 import BeautifulSoup
-import pandas as pd
-from datetime import datetime
+import json
+import random
+from typing import List, Dict, Optional, Tuple
+from datetime import datetime, timedelta
 import time
-from typing import List, Dict, Optional
 
-class CryptoScraper:
-    """Classe pour scraper les données de cryptomonnaies"""
+class AnimalAPIClient:
+    """Client pour interagir avec plusieurs APIs d'animaux"""
     
-    def __init__(self, base_url: str = "https://api.coingecko.com/api/v3"):
+    def __init__(self):
         """
-        Initialise le scraper avec l'URL de base de l'API
-        
-        Args:
-            base_url: URL de base de l'API CoinGecko
+        Initialise les URLs des APIs gratuites
         """
-        self.base_url = base_url
+        self.dog_api = "https://dog.ceo/api"
+        self.cat_facts_api = "https://catfact.ninja"
+        self.random_fox = "https://randomfox.ca/api"
         self.session = requests.Session()
-        self.session.headers.update({
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        })
-        self.data_cache = {}
+        self.cache = {}
+        self.rate_limit_delay = 1  # Délai entre les requêtes
         
-    def fetch_top_cryptos(self, limit: int = 20) -> List[Dict]:
+    def get_dog_breeds(self) -> List[str]:
         """
-        Récupère les top cryptomonnaies par capitalisation
+        Récupère la liste de toutes les races de chiens
         
         À COMPLÉTER:
-        - Faire une requête GET à l'endpoint /coins/markets
-        - Paramètres: vs_currency=usd, order=market_cap_desc, per_page=limit
-        - Gérer les erreurs de connexion
-        - Retourner la liste des cryptos
+        - Endpoint: /breeds/list/all
+        - Parser le JSON pour extraire les races
+        - Gérer les sous-races (ex: "retriever": ["golden", "labrador"])
+        - Retourner une liste plate de toutes les races
         """
-        # TODO: Implémenter cette méthode
+        # TODO: Implémenter la récupération des races
         pass
     
-    def fetch_crypto_details(self, crypto_id: str) -> Dict:
+    def get_random_dog_image(self, breed: Optional[str] = None) -> str:
         """
-        Récupère les détails d'une cryptomonnaie spécifique
+        Récupère une image aléatoire de chien
         
         À COMPLÉTER:
-        - Faire une requête à /coins/{id}
-        - Extraire les informations importantes
-        - Gérer le cache pour éviter trop de requêtes
+        - Si breed spécifié: /breed/{breed}/images/random
+        - Sinon: /breeds/image/random
+        - Retourner l'URL de l'image
         """
-        # TODO: Implémenter cette méthode
+        # TODO: Implémenter la récupération d'image
+        pass
+    
+    def get_cat_facts(self, limit: int = 10) -> List[Dict]:
+        """
+        Récupère des faits intéressants sur les chats
+        
+        À COMPLÉTER:
+        - Endpoint: /facts?limit={limit}
+        - Parser les faits
+        - Ajouter un système de cache pour éviter trop de requêtes
+        """
+        # TODO: Implémenter la récupération de faits
+        pass
+    
+    def generate_animal_personality(self) -> Dict[str, any]:
+        """
+        Génère une personnalité aléatoire pour un animal
+        
+        À COMPLÉTER:
+        - Créer des traits: friendly, energetic, calm, playful, etc.
+        - Générer des scores de 1 à 10 pour chaque trait
+        - Calculer un profil global (actif, calme, social, etc.)
+        """
+        # TODO: Implémenter la génération de personnalité
+        pass
+
+class AnimalDataGenerator:
+    """Génère des données réalistes pour les animaux du refuge"""
+    
+    def __init__(self, api_client: AnimalAPIClient):
+        """
+        À COMPLÉTER:
+        - Initialiser le client API
+        - Créer des listes de noms d'animaux
+        - Préparer les distributions statistiques
+        """
+        self.api_client = api_client
+        # TODO: Compléter l'initialisation
+        pass
+    
+    def generate_animal_batch(self, count: int = 50) -> List[Dict]:
+        """
+        Génère un lot d'animaux avec des données réalistes
+        
+        À COMPLÉTER:
+        - 60% chiens, 35% chats, 5% autres (lapins, oiseaux)
+        - Âge distribué selon une loi normale (moyenne 3 ans, écart-type 2)
+        - Statut: disponible, en cours d'adoption, quarantaine, soins
+        - Conditions médicales aléatoires
+        - Date d'arrivée dans les 6 derniers mois
+        """
+        # TODO: Implémenter la génération de données
+        pass
+    
+    def fetch_breed_characteristics(self, species: str, breed: str) -> Dict:
+        """
+        Récupère ou génère les caractéristiques d'une race
+        
+        À COMPLÉTER:
+        - Taille: small, medium, large
+        - Niveau d'énergie: 1-10
+        - Besoin d'exercice: 1-10
+        - Compatibilité enfants/autres animaux
+        - Espérance de vie
+        """
+        # TODO: Implémenter les caractéristiques
         pass
 ```
 
-### Exercice 1.2 : Créer une classe pour représenter une cryptomonnaie
+### Exercice 1.2 : Modèles de données
+
+Créez le fichier `models.py` :
 
 ```python
-class Cryptocurrency:
-    """Classe représentant une cryptomonnaie"""
+from dataclasses import dataclass, field
+from datetime import datetime, date
+from typing import List, Optional, Dict
+from enum import Enum
+import json
+
+class AnimalStatus(Enum):
+    """Statut de l'animal dans le refuge"""
+    AVAILABLE = "available"
+    PENDING_ADOPTION = "pending"
+    ADOPTED = "adopted"
+    QUARANTINE = "quarantine"
+    MEDICAL_CARE = "medical"
+    FOSTER = "foster"
+
+class Species(Enum):
+    """Types d'animaux"""
+    DOG = "dog"
+    CAT = "cat"
+    RABBIT = "rabbit"
+    BIRD = "bird"
+    OTHER = "other"
+
+@dataclass
+class Animal:
+    """Classe représentant un animal du refuge"""
     
-    def __init__(self, data: Dict):
+    id: str
+    name: str
+    species: Species
+    breed: str
+    age_years: float
+    weight_kg: float
+    arrival_date: date
+    status: AnimalStatus
+    
+    # À COMPLÉTER - Ajouter ces attributs:
+    # - personality_traits: Dict[str, float]
+    # - medical_history: List[str]
+    # - vaccination_status: bool
+    # - neutered: bool
+    # - microchipped: bool
+    # - special_needs: List[str]
+    # - photo_url: Optional[str]
+    # - adoption_fee: float
+    
+    def days_in_shelter(self) -> int:
+        """Calcule le nombre de jours passés au refuge"""
+        # TODO: Implémenter le calcul
+        pass
+    
+    def calculate_care_cost(self) -> float:
         """
+        Calcule le coût quotidien de prise en charge
+        
         À COMPLÉTER:
-        - Initialiser les attributs depuis le dictionnaire data
-        - Attributs: id, symbol, name, current_price, market_cap, 
-                    volume_24h, price_change_24h, etc.
+        - Coût de base selon l'espèce
+        - Suppléments pour besoins spéciaux
+        - Réductions si l'animal est en famille d'accueil
         """
-        # TODO: Implémenter le constructeur
+        # TODO: Implémenter le calcul des coûts
         pass
     
-    @property
-    def price_in_euros(self) -> float:
-        """Convertit le prix en euros (taux fixe pour l'exercice)"""
-        # TODO: Implémenter la conversion (1 USD = 0.92 EUR)
-        pass
-    
-    def __str__(self) -> str:
-        """Représentation string de la crypto"""
-        # TODO: Retourner une description formatée
+    def is_compatible_with(self, other: 'Animal') -> bool:
+        """Vérifie la compatibilité avec un autre animal"""
+        # TODO: Implémenter la logique de compatibilité
         pass
     
     def to_dict(self) -> Dict:
-        """Convertit l'objet en dictionnaire pour pandas"""
-        # TODO: Retourner un dictionnaire avec tous les attributs
+        """Convertit l'animal en dictionnaire pour pandas"""
+        # TODO: Implémenter la conversion
         pass
-```
 
-### Exercice 1.3 : Scraper avancé avec BeautifulSoup
-
-```python
-class WebPageScraper(CryptoScraper):
-    """Extension pour scraper des pages web HTML"""
+@dataclass
+class Adopter:
+    """Classe représentant un adoptant potentiel"""
     
-    def scrape_crypto_news(self, crypto_name: str) -> List[Dict]:
+    id: str
+    name: str
+    age: int
+    living_situation: str  # apartment, house_with_yard, farm
+    experience_level: str  # beginner, intermediate, expert
+    has_children: bool
+    has_other_pets: bool
+    work_schedule: str  # full_time, part_time, remote, retired
+    
+    # À COMPLÉTER - Ajouter:
+    # - preferred_species: List[Species]
+    # - activity_level: int (1-10)
+    # - budget_monthly: float
+    # - allergies: List[str]
+    # - preferences: Dict[str, any]
+    
+    def calculate_compatibility_score(self, animal: Animal) -> float:
         """
-        Scrape les dernières news d'une crypto depuis CoinDesk ou similaire
+        Calcule un score de compatibilité avec un animal (0-100)
         
         À COMPLÉTER:
-        - Faire une requête à une page de news
-        - Parser le HTML avec BeautifulSoup
-        - Extraire titre, date, résumé des articles
+        - Correspondance espèce/race
+        - Compatibilité mode de vie
+        - Capacité financière
+        - Expérience requise
         """
-        # TODO: Implémenter le scraping de news
+        # TODO: Implémenter le scoring
         pass
+
+@dataclass
+class Shelter:
+    """Classe représentant le refuge"""
     
-    def extract_market_sentiment(self, html_content: str) -> str:
+    name: str
+    capacity: Dict[Species, int]
+    animals: List[Animal] = field(default_factory=list)
+    adopters: List[Adopter] = field(default_factory=list)
+    adoptions_history: List[Dict] = field(default_factory=list)
+    
+    def add_animal(self, animal: Animal) -> bool:
         """
-        Analyse le sentiment du marché depuis le contenu HTML
+        Ajoute un animal au refuge
         
         À COMPLÉTER:
-        - Chercher des mots-clés (bullish, bearish, etc.)
-        - Retourner un sentiment général
+        - Vérifier la capacité disponible
+        - Assigner un ID unique
+        - Mettre à jour les statistiques
         """
-        # TODO: Implémenter l'analyse de sentiment basique
+        # TODO: Implémenter l'ajout
+        pass
+    
+    def process_adoption(self, animal_id: str, adopter_id: str) -> bool:
+        """
+        Traite une adoption
+        
+        À COMPLÉTER:
+        - Vérifier la disponibilité de l'animal
+        - Vérifier la compatibilité
+        - Créer l'enregistrement d'adoption
+        - Mettre à jour les statuts
+        """
+        # TODO: Implémenter l'adoption
+        pass
+    
+    def get_statistics(self) -> Dict:
+        """
+        Calcule les statistiques du refuge
+        
+        À COMPLÉTER:
+        - Taux d'occupation par espèce
+        - Durée moyenne de séjour
+        - Taux d'adoption mensuel
+        - Coûts opérationnels
+        """
+        # TODO: Implémenter les statistiques
         pass
 ```
 
@@ -153,120 +324,235 @@ class WebPageScraper(CryptoScraper):
 
 ## Partie 2 : Analyse de données avec Pandas (45 min)
 
-### Exercice 2.1 : Créer la classe d'analyse
+### Exercice 2.1 : Analyseur de données du refuge
 
 Créez le fichier `data_analyzer.py` :
 
 ```python
 import pandas as pd
 import numpy as np
-from typing import List, Optional
+from typing import List, Dict, Tuple, Optional
 from datetime import datetime, timedelta
+import json
 
-class CryptoAnalyzer:
-    """Classe pour analyser les données de cryptomonnaies"""
+class ShelterDataAnalyzer:
+    """Analyseur de données pour le refuge"""
     
     def __init__(self):
-        self.df = pd.DataFrame()
-        self.analysis_results = {}
-    
-    def load_data(self, cryptos: List[Dict]) -> pd.DataFrame:
+        self.animals_df = pd.DataFrame()
+        self.adopters_df = pd.DataFrame()
+        self.adoptions_df = pd.DataFrame()
+        
+    def load_animal_data(self, animals: List[Dict]) -> pd.DataFrame:
         """
-        Charge les données dans un DataFrame pandas
+        Charge et prépare les données des animaux
         
         À COMPLÉTER:
-        - Créer un DataFrame depuis la liste de dictionnaires
-        - Nettoyer les données (gérer les valeurs manquantes)
-        - Ajouter des colonnes calculées (ratios, indicateurs)
+        - Créer le DataFrame depuis la liste
+        - Convertir les dates en datetime
+        - Créer des colonnes calculées (age_category, size_category)
+        - Encoder les variables catégorielles
+        - Gérer les valeurs manquantes
         """
-        # TODO: Implémenter le chargement des données
+        # TODO: Implémenter le chargement
         pass
     
-    def calculate_statistics(self) -> Dict:
+    def analyze_population_dynamics(self) -> Dict:
         """
-        Calcule des statistiques sur le dataset
+        Analyse la dynamique de population du refuge
         
         À COMPLÉTER:
-        - Moyenne, médiane, écart-type des prix
-        - Corrélation entre market_cap et volume
-        - Top 5 des cryptos par différents critères
+        - Distribution par espèce et race
+        - Pyramide des âges
+        - Évolution temporelle des arrivées
+        - Saisonnalité des abandons
+        - Prédiction des arrivées futures (régression simple)
         """
-        # TODO: Implémenter les calculs statistiques
+        # TODO: Implémenter l'analyse de population
         pass
     
-    def identify_opportunities(self, threshold: float = 0.1) -> pd.DataFrame:
+    def calculate_adoption_metrics(self) -> pd.DataFrame:
         """
-        Identifie les opportunités d'investissement
+        Calcule les métriques d'adoption
         
         À COMPLÉTER:
-        - Filtrer les cryptos avec forte croissance
-        - Calculer un score d'opportunité
-        - Trier par potentiel
+        - Temps moyen avant adoption par espèce/âge
+        - Taux de succès des adoptions
+        - Profil des animaux les plus/moins adoptés
+        - Facteurs influençant la vitesse d'adoption
         """
-        # TODO: Implémenter la détection d'opportunités
+        # TODO: Implémenter les métriques
         pass
     
-    def create_portfolio(self, budget: float = 10000, 
-                        risk_level: str = "medium") -> pd.DataFrame:
+    def identify_long_term_residents(self, threshold_days: int = 90) -> pd.DataFrame:
         """
-        Crée un portfolio optimisé selon le niveau de risque
+        Identifie les animaux présents depuis longtemps
         
         À COMPLÉTER:
-        - Définir les poids selon le risk_level
-        - Allouer le budget
-        - Calculer les rendements attendus
+        - Filtrer par durée de séjour
+        - Analyser les caractéristiques communes
+        - Suggérer des actions (promotion, famille d'accueil)
+        - Calculer le coût cumulé
         """
-        # TODO: Implémenter la création de portfolio
+        # TODO: Implémenter l'identification
+        pass
+    
+    def analyze_health_patterns(self) -> Dict:
+        """
+        Analyse les patterns de santé
+        
+        À COMPLÉTER:
+        - Conditions médicales les plus fréquentes
+        - Corrélation âge/problèmes de santé
+        - Coûts médicaux par catégorie
+        - Prédiction des besoins médicaux
+        """
+        # TODO: Implémenter l'analyse santé
+        pass
+
+class AdoptionPredictor:
+    """Prédit les chances d'adoption"""
+    
+    def __init__(self, analyzer: ShelterDataAnalyzer):
+        self.analyzer = analyzer
+        self.model = None
+        
+    def prepare_features(self, df: pd.DataFrame) -> pd.DataFrame:
+        """
+        Prépare les features pour la prédiction
+        
+        À COMPLÉTER:
+        - Encoder les variables catégorielles
+        - Normaliser les variables numériques
+        - Créer des features d'interaction
+        - Gérer les valeurs manquantes
+        """
+        # TODO: Implémenter la préparation
+        pass
+    
+    def train_adoption_model(self) -> None:
+        """
+        Entraîne un modèle de prédiction d'adoption
+        
+        À COMPLÉTER:
+        - Utiliser une régression logistique simple
+        - Features: âge, espèce, durée séjour, personnalité
+        - Target: adopté dans les 30 jours
+        - Validation croisée
+        """
+        # TODO: Implémenter l'entraînement
+        pass
+    
+    def predict_adoption_probability(self, animal: Dict) -> float:
+        """
+        Prédit la probabilité d'adoption
+        
+        À COMPLÉTER:
+        - Transformer les données de l'animal
+        - Appliquer le modèle
+        - Retourner une probabilité entre 0 et 1
+        """
+        # TODO: Implémenter la prédiction
+        pass
+    
+    def recommend_actions(self, low_probability_animals: pd.DataFrame) -> List[Dict]:
+        """
+        Recommande des actions pour améliorer l'adoptabilité
+        
+        À COMPLÉTER:
+        - Photos professionnelles
+        - Promotion sur réseaux sociaux
+        - Réduction des frais
+        - Programme de socialisation
+        """
+        # TODO: Implémenter les recommandations
         pass
 ```
 
-### Exercice 2.2 : Analyse temporelle
+### Exercice 2.2 : Système de matching
+
+Créez le fichier `matching_system.py` :
 
 ```python
-class TimeSeriesAnalyzer(CryptoAnalyzer):
-    """Analyse des séries temporelles de crypto"""
+import pandas as pd
+import numpy as np
+from typing import List, Dict, Tuple
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics.pairwise import cosine_similarity
+
+class AdoptionMatcher:
+    """Système de matching entre animaux et adoptants"""
     
-    def simulate_historical_data(self, days: int = 30) -> pd.DataFrame:
+    def __init__(self):
+        self.scaler = StandardScaler()
+        self.weights = {
+            'personality_match': 0.3,
+            'lifestyle_match': 0.25,
+            'experience_match': 0.2,
+            'space_match': 0.15,
+            'budget_match': 0.1
+        }
+    
+    def create_compatibility_matrix(self, 
+                                   animals_df: pd.DataFrame, 
+                                   adopters_df: pd.DataFrame) -> pd.DataFrame:
         """
-        Simule des données historiques pour l'analyse
+        Crée une matrice de compatibilité
         
         À COMPLÉTER:
-        - Générer des prix historiques avec tendance et volatilité
-        - Créer un DataFrame avec DatetimeIndex
+        - Calculer les scores pour chaque paire animal-adoptant
+        - Utiliser la similarité cosinus pour les traits
+        - Appliquer les poids
+        - Retourner une matrice M x N
         """
-        # TODO: Implémenter la simulation
+        # TODO: Implémenter la matrice
         pass
     
-    def calculate_moving_averages(self, windows: List[int] = [7, 14, 30]) -> pd.DataFrame:
+    def find_best_matches(self, 
+                         adopter_id: str, 
+                         n_recommendations: int = 5) -> List[Tuple[str, float]]:
         """
-        Calcule les moyennes mobiles
+        Trouve les meilleurs animaux pour un adoptant
         
         À COMPLÉTER:
-        - Calculer MA pour chaque fenêtre
-        - Identifier les croisements
-        - Générer des signaux d'achat/vente
+        - Filtrer les animaux disponibles
+        - Calculer les scores de compatibilité
+        - Trier et retourner les top N
+        - Inclure une justification du match
         """
-        # TODO: Implémenter les moyennes mobiles
+        # TODO: Implémenter le matching
         pass
     
-    def detect_trends(self) -> Dict:
+    def optimize_global_matching(self) -> Dict[str, str]:
         """
-        Détecte les tendances dans les données
+        Optimise les matches globalement (problème d'affectation)
         
         À COMPLÉTER:
-        - Identifier tendances haussières/baissières
-        - Calculer la force de la tendance
-        - Prédire la direction future (simple)
+        - Maximiser la somme totale des compatibilités
+        - Assurer qu'un animal n'est assigné qu'une fois
+        - Utiliser l'algorithme hongrois simplifié
         """
-        # TODO: Implémenter la détection de tendances
+        # TODO: Implémenter l'optimisation globale
+        pass
+    
+    def explain_match(self, animal_id: str, adopter_id: str) -> Dict:
+        """
+        Explique pourquoi un match est bon/mauvais
+        
+        À COMPLÉTER:
+        - Décomposer le score par critère
+        - Identifier les points forts/faibles
+        - Suggérer des améliorations
+        """
+        # TODO: Implémenter l'explication
         pass
 ```
 
 ---
 
-## Partie 3 : Visualisation (30 min)
+## Partie 3 : Visualisations (30 min)
 
-### Exercice 3.1 : Créer la classe de visualisation
+### Exercice 3.1 : Dashboard de visualisation
 
 Créez le fichier `visualizer.py` :
 
@@ -274,59 +560,100 @@ Créez le fichier `visualizer.py` :
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
-from typing import Optional
+import numpy as np
+from typing import Optional, List, Dict
+import matplotlib.patches as mpatches
+from matplotlib.gridspec import GridSpec
 
-class CryptoVisualizer:
-    """Classe pour visualiser les données de cryptomonnaies"""
+class ShelterVisualizer:
+    """Créateur de visualisations pour le refuge"""
     
-    def __init__(self, style: str = "darkgrid"):
-        sns.set_style(style)
-        self.fig_size = (12, 6)
+    def __init__(self):
+        sns.set_theme(style="whitegrid")
+        self.colors = {
+            'dog': '#8B4513',
+            'cat': '#FF6B6B',
+            'rabbit': '#4ECDC4',
+            'bird': '#95E77E',
+            'other': '#9B59B6'
+        }
     
-    def plot_price_comparison(self, df: pd.DataFrame, top_n: int = 10):
+    def plot_population_overview(self, animals_df: pd.DataFrame):
         """
-        Graphique comparatif des prix
+        Vue d'ensemble de la population
         
         À COMPLÉTER:
-        - Créer un bar plot des top N cryptos
-        - Ajouter les labels et le titre
-        - Colorier selon la performance
+        - Diagramme en barres par espèce
+        - Camembert des statuts
+        - Histogramme des âges
+        - Box plot des durées de séjour
         """
-        # TODO: Implémenter le graphique de comparaison
+        # TODO: Implémenter la vue d'ensemble
         pass
     
-    def plot_correlation_matrix(self, df: pd.DataFrame):
+    def plot_adoption_timeline(self, adoptions_df: pd.DataFrame):
         """
-        Matrice de corrélation entre les variables
+        Timeline des adoptions
         
         À COMPLÉTER:
-        - Calculer la matrice de corrélation
-        - Créer une heatmap avec seaborn
-        - Annoter les valeurs
+        - Ligne temporelle des adoptions
+        - Tendance avec moyenne mobile
+        - Marqueurs pour événements spéciaux
+        - Prévisions futures
         """
-        # TODO: Implémenter la matrice de corrélation
+        # TODO: Implémenter la timeline
         pass
     
-    def plot_portfolio_allocation(self, portfolio: pd.DataFrame):
+    def plot_compatibility_heatmap(self, compatibility_matrix: pd.DataFrame):
         """
-        Graphique en camembert de l'allocation du portfolio
+        Heatmap des compatibilités
         
         À COMPLÉTER:
-        - Créer un pie chart
-        - Ajouter les pourcentages
-        - Mettre en évidence les plus grosses positions
+        - Heatmap animal x adoptant
+        - Annotations des meilleurs matches
+        - Clustering pour grouper les similaires
         """
-        # TODO: Implémenter le graphique du portfolio
+        # TODO: Implémenter la heatmap
         pass
     
-    def create_dashboard(self, df: pd.DataFrame, portfolio: pd.DataFrame):
+    def create_animal_profile_card(self, animal: Dict) -> plt.Figure:
         """
-        Crée un dashboard complet avec plusieurs graphiques
+        Crée une carte de profil visuelle pour un animal
         
         À COMPLÉTER:
-        - Créer une figure avec subplots
-        - Ajouter 4 graphiques différents
-        - Sauvegarder le dashboard
+        - Photo (ou placeholder)
+        - Informations de base
+        - Graphique radar de personnalité
+        - Badge du statut
+        - QR code pour plus d'infos
+        """
+        # TODO: Implémenter la carte de profil
+        pass
+    
+    def plot_cost_analysis(self, df: pd.DataFrame):
+        """
+        Analyse des coûts du refuge
+        
+        À COMPLÉTER:
+        - Coûts par catégorie (nourriture, médical, etc.)
+        - Évolution mensuelle
+        - Coût par animal
+        - ROI des programmes d'adoption
+        """
+        # TODO: Implémenter l'analyse des coûts
+        pass
+    
+    def create_interactive_dashboard(self, 
+                                    animals_df: pd.DataFrame,
+                                    adoptions_df: pd.DataFrame) -> plt.Figure:
+        """
+        Dashboard interactif complet
+        
+        À COMPLÉTER:
+        - 6-8 graphiques sur une page
+        - KPIs en haut (taux occupation, adoptions/mois, etc.)
+        - Graphiques principaux au centre
+        - Recommandations en bas
         """
         # TODO: Implémenter le dashboard
         pass
@@ -336,82 +663,193 @@ class CryptoVisualizer:
 
 ## Partie 4 : Programme principal (30 min)
 
-### Exercice 4.1 : Intégration complète
+### Exercice 4.1 : Orchestration
 
 Créez le fichier `main.py` :
 
 ```python
 import os
 import json
+import pandas as pd
 from datetime import datetime
-from crypto_scraper import CryptoScraper, Cryptocurrency, WebPageScraper
-from data_analyzer import CryptoAnalyzer, TimeSeriesAnalyzer
-from visualizer import CryptoVisualizer
+from typing import Dict, List
+import schedule
+import time
 
-class CryptoTracker:
-    """Classe principale orchestrant toutes les fonctionnalités"""
+from animal_api import AnimalAPIClient, AnimalDataGenerator
+from models import Animal, Adopter, Shelter, Species, AnimalStatus
+from data_analyzer import ShelterDataAnalyzer, AdoptionPredictor
+from matching_system import AdoptionMatcher
+from visualizer import ShelterVisualizer
+
+class AnimalShelterSystem:
+    """Système complet de gestion du refuge"""
     
-    def __init__(self, config_file: Optional[str] = None):
+    def __init__(self, shelter_name: str = "Happy Paws Shelter"):
         """
         À COMPLÉTER:
         - Initialiser tous les composants
-        - Charger la configuration si fournie
-        - Créer le dossier data s'il n'existe pas
+        - Charger la configuration
+        - Créer les dossiers nécessaires
+        """
+        self.shelter_name = shelter_name
+        # TODO: Compléter l'initialisation
+        pass
+    
+    def initialize_database(self, n_animals: int = 100, n_adopters: int = 30):
+        """
+        Initialise la base de données avec des données de test
+        
+        À COMPLÉTER:
+        - Générer les animaux via l'API
+        - Créer des profils d'adoptants fictifs
+        - Simuler un historique d'adoptions
+        - Sauvegarder en CSV
         """
         # TODO: Implémenter l'initialisation
         pass
     
-    def run_analysis_pipeline(self):
+    def daily_operations(self):
         """
-        Pipeline complet d'analyse
+        Opérations quotidiennes du refuge
         
         À COMPLÉTER:
-        1. Scraper les données
-        2. Les analyser avec pandas
-        3. Créer un portfolio optimisé
-        4. Générer les visualisations
-        5. Sauvegarder les résultats
+        - Mettre à jour les statuts des animaux
+        - Vérifier les animaux nécessitant une attention
+        - Calculer les coûts du jour
+        - Générer les matches du jour
+        - Envoyer les notifications (simulé)
         """
-        # TODO: Implémenter le pipeline
+        # TODO: Implémenter les opérations
         pass
     
-    def generate_report(self) -> str:
+    def run_matching_session(self):
         """
-        Génère un rapport d'analyse en markdown
+        Session de matching pour les visiteurs du jour
         
         À COMPLÉTER:
-        - Résumer les principales métriques
-        - Lister les opportunités identifiées
-        - Décrire le portfolio recommandé
-        - Ajouter les conclusions
+        - Charger les nouveaux profils d'adoptants
+        - Calculer les compatibilités
+        - Organiser les rencontres (ordre optimal)
+        - Enregistrer les résultats
         """
-        # TODO: Implémenter la génération de rapport
+        # TODO: Implémenter la session
         pass
     
-    def save_results(self, output_dir: str = "data"):
+    def generate_monthly_report(self) -> str:
         """
-        Sauvegarde tous les résultats
+        Génère le rapport mensuel
         
         À COMPLÉTER:
-        - Sauvegarder les données en CSV
-        - Exporter les graphiques en PNG
-        - Sauvegarder le rapport en markdown
-        - Créer un fichier JSON avec les méta-données
+        - Statistiques du mois
+        - Comparaison avec mois précédent
+        - Projections pour le mois suivant
+        - Recommandations stratégiques
+        - Format Markdown
         """
-        # TODO: Implémenter la sauvegarde
+        # TODO: Implémenter le rapport
+        pass
+    
+    def interactive_mode(self):
+        """
+        Mode interactif pour les employés du refuge
+        
+        À COMPLÉTER:
+        Menu avec options:
+        1. Ajouter un animal
+        2. Enregistrer un adoptant
+        3. Lancer un matching
+        4. Voir les statistiques
+        5. Générer un rapport
+        6. Voir les alertes
+        """
+        # TODO: Implémenter le mode interactif
+        pass
+    
+    def export_data(self, format: str = 'csv'):
+        """
+        Exporte toutes les données
+        
+        À COMPLÉTER:
+        - Support CSV, JSON, Excel
+        - Inclure les métadonnées
+        - Compression optionnelle
+        """
+        # TODO: Implémenter l'export
+        pass
+
+class ShelterSimulator:
+    """Simule l'évolution du refuge dans le temps"""
+    
+    def __init__(self, shelter_system: AnimalShelterSystem):
+        self.system = shelter_system
+        self.day = 0
+        
+    def simulate_day(self):
+        """
+        Simule une journée au refuge
+        
+        À COMPLÉTER:
+        - Arrivées aléatoires d'animaux (Poisson)
+        - Visites d'adoptants (distribution normale)
+        - Adoptions selon compatibilités
+        - Événements aléatoires (maladies, fugues, dons)
+        """
+        # TODO: Implémenter la simulation
+        pass
+    
+    def run_simulation(self, days: int = 30):
+        """
+        Lance la simulation sur plusieurs jours
+        
+        À COMPLÉTER:
+        - Boucle de simulation
+        - Collecte des métriques
+        - Graphiques d'évolution
+        - Rapport de simulation
+        """
+        # TODO: Implémenter la simulation complète
         pass
 
 def main():
-    """Fonction principale"""
-    print("🚀 Démarrage du Crypto Tracker...")
+    """Programme principal"""
+    
+    print("🐾 Bienvenue dans le Système de Gestion de Refuge Animalier")
+    print("-" * 60)
     
     # TODO: Implémenter le programme principal
-    # 1. Créer une instance de CryptoTracker
-    # 2. Lancer l'analyse
-    # 3. Afficher les résultats
-    # 4. Gérer les erreurs
+    # 1. Initialiser le système
+    # 2. Charger ou générer les données
+    # 3. Lancer l'analyse
+    # 4. Créer les visualisations
+    # 5. Générer le rapport
+    # 6. Proposer le mode interactif
     
-    print("✅ Analyse terminée!")
+    # Exemple de structure:
+    """
+    system = AnimalShelterSystem()
+    
+    # Menu principal
+    while True:
+        print("\n📋 Menu Principal:")
+        print("1. Initialiser la base de données")
+        print("2. Lancer une session de matching")
+        print("3. Voir le dashboard")
+        print("4. Simuler 30 jours")
+        print("5. Générer un rapport")
+        print("6. Mode interactif")
+        print("0. Quitter")
+        
+        choice = input("\nVotre choix: ")
+        
+        if choice == "1":
+            system.initialize_database()
+        elif choice == "2":
+            system.run_matching_session()
+        # etc...
+    """
+    
+    print("\n✨ Merci d'avoir utilisé notre système!")
 
 if __name__ == "__main__":
     main()
@@ -423,66 +861,115 @@ if __name__ == "__main__":
 
 ### Votre programme doit :
 
-1. **Scraper** au moins 20 cryptomonnaies depuis l'API CoinGecko
-2. **Analyser** les données avec pandas (statistiques, corrélations, tendances)
-3. **Créer** un portfolio optimisé selon différents profils de risque
-4. **Visualiser** les résultats avec au moins 4 types de graphiques
-5. **Générer** un rapport complet en markdown
+1. **Récupérer** des données depuis au moins 3 APIs gratuites
+2. **Gérer** une base de 100+ animaux avec pandas
+3. **Implémenter** un système de matching intelligent
+4. **Analyser** les tendances et patterns d'adoption
+5. **Visualiser** les données avec au moins 5 types de graphiques
+6. **Simuler** l'évolution du refuge sur 30 jours
+7. **Générer** un rapport complet avec recommandations
 
 ### Structure des livrables :
 
 ```
-crypto_tracker/
-├── crypto_scraper.py     # ✓ Classes de scraping complètes
-├── data_analyzer.py      # ✓ Analyse pandas fonctionnelle
-├── visualizer.py         # ✓ Au moins 4 visualisations
-├── main.py              # ✓ Programme principal intégré
+animal_shelter_system/
+├── animal_api.py         # ✓ APIs fonctionnelles
+├── models.py            # ✓ Classes Animal, Shelter, Adopter
+├── data_analyzer.py     # ✓ Analyses pandas complètes
+├── matching_system.py   # ✓ Système de matching
+├── visualizer.py        # ✓ 5+ visualisations
+├── main.py             # ✓ Programme intégré
 ├── data/
-│   ├── crypto_data.csv  # ✓ Données scrapées
-│   ├── portfolio.csv    # ✓ Portfolio optimisé
-│   └── analysis.json    # ✓ Résultats d'analyse
-├── figures/
-│   ├── dashboard.png    # ✓ Dashboard complet
-│   └── *.png           # ✓ Graphiques individuels
-└── report.md           # ✓ Rapport d'analyse
-
+│   ├── animals.csv     # ✓ 100+ animaux
+│   ├── adopters.csv    # ✓ 30+ adoptants
+│   ├── adoptions.csv   # ✓ Historique
+│   └── simulation.json # ✓ Résultats simulation
+├── reports/
+│   ├── monthly_report.md   # ✓ Rapport mensuel
+│   ├── dashboard.png       # ✓ Dashboard visuel
+│   └── matching_results.csv # ✓ Résultats matching
+└── README.md              # ✓ Documentation
 ```
 
-### Critères d'évaluation :
+### Exemple de sortie console attendue :
 
-- **POO (30%)** : Utilisation correcte des classes, héritage, propriétés
-- **Web Scraping (20%)** : Gestion des requêtes, parsing, gestion d'erreurs
-- **Pandas (30%)** : Manipulation de données, calculs, transformations
-- **Visualisation (10%)** : Clarté et pertinence des graphiques
-- **Qualité du code (10%)** : Documentation, structure, gestion d'erreurs
+```
+🐾 Bienvenue dans le Système de Gestion de Refuge Animalier
+------------------------------------------------------------
+
+📊 Chargement des données...
+✅ 112 animaux chargés
+✅ 34 adoptants enregistrés
+✅ APIs connectées
+
+📈 Statistiques du jour:
+- Animaux disponibles: 68
+- Adoptions ce mois: 23
+- Taux d'occupation: 85%
+- Coût journalier: 1,245€
+
+🎯 Matching du jour:
+- 5 adoptants en visite
+- 12 matches excellents trouvés
+- Top match: Luna (chat) ↔ Marie D. (score: 94%)
+
+📋 Alertes:
+⚠️ 3 animaux en refuge depuis >120 jours
+⚠️ Stock nourriture chats bas
+✅ Tous les animaux vaccinés
+
+Voulez-vous voir le dashboard complet? (O/N)
+```
 
 ---
 
-## 🎯 Défis bonus (si vous finissez en avance)
+## 🎯 Défis bonus
 
-1. **Cache intelligent** : Implémenter un système de cache avec expiration
-2. **Async scraping** : Utiliser `aiohttp` pour des requêtes asynchrones
-3. **Machine Learning** : Ajouter une prédiction de prix simple avec scikit-learn
-4. **Interface CLI** : Créer une interface en ligne de commande avec `click`
-5. **Tests unitaires** : Écrire des tests avec `pytest`
-6. **API REST** : Exposer les fonctionnalités via une API Flask
+1. **API Vision** : Utiliser une API de reconnaissance d'image pour détecter la race
+2. **Chatbot** : Créer un assistant pour aider les adoptants
+3. **Géolocalisation** : Trouver le refuge le plus proche
+4. **Réseaux sociaux** : Poster automatiquement les animaux à adopter
+5. **Blockchain** : Traçabilité des adoptions (simulé)
+6. **IA Prédictive** : Prédire les abandons saisonniers
 
 ---
 
-## 💡 Conseils pour réussir
+## 💡 Conseils spécifiques
 
-1. **Commencez simple** : Implémentez d'abord les fonctions de base avant d'ajouter la complexité
-2. **Testez souvent** : Vérifiez chaque composant individuellement
-3. **Gérez les erreurs** : Utilisez try/except pour les requêtes réseau
-4. **Documentez** : Ajoutez des docstrings et commentaires
-5. **Versionnez** : Utilisez git pour suivre vos modifications
+### APIs gratuites utilisables :
 
-## 📚 Ressources utiles
+```python
+# Dog CEO API - Photos et races de chiens
+# https://dog.ceo/api/breeds/image/random
 
-- [Documentation Requests](https://docs.python-requests.org/)
-- [Documentation BeautifulSoup](https://www.crummy.com/software/BeautifulSoup/bs4/doc/)
-- [Documentation Pandas](https://pandas.pydata.org/docs/)
-- [API CoinGecko](https://www.coingecko.com/en/api/documentation)
-- [Matplotlib Gallery](https://matplotlib.org/stable/gallery/index.html)
+# Cat Facts - Faits sur les chats  
+# https://catfact.ninja/fact
 
-Bon courage et amusez-vous bien avec ce projet ! 🐍📊
+# Random Fox - Photos de renards
+# https://randomfox.ca/floof/
+
+# Exemple d'utilisation:
+response = requests.get("https://dog.ceo/api/breeds/list/all")
+breeds = response.json()["message"]
+```
+
+### Génération de données réalistes :
+
+```python
+import random
+from faker import Faker
+fake = Faker('fr_FR')
+
+# Générer des noms d'animaux
+animal_names = ["Max", "Luna", "Charlie", "Bella", "Milo"]
+
+# Générer des adoptants
+adopter = {
+    "name": fake.name(),
+    "email": fake.email(),
+    "phone": fake.phone_number(),
+    "address": fake.address()
+}
+```
+
+Bon courage avec ce projet passionnant ! 🐕🐈🦊

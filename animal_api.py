@@ -22,14 +22,14 @@ class AnimalAPIClient:
 
     def get_dog_breeds(self) -> List[str]:
 
-        r =  '/breeds/list/all'
-        data =  requests.get(self.dog_api+r).json()
+        r = '/breeds/list/all'
+        data = requests.get(self.dog_api + r).json()
         races = []
         for (race, subraces) in data['message'].items():
             races.append(race)
             if subraces is not []:
-               for s in subraces:
-                   races.append(s)
+                for s in subraces:
+                    races.append(s)
 
         return races
 
@@ -38,35 +38,100 @@ class AnimalAPIClient:
         if breed:
             r = f"/breed/{breed}/images/random"
         else:
-           r = "/breeds/image/random"
+            r = "/breeds/image/random"
 
-        data = requests.get(self.dog_api+r).json()
+        data = requests.get(self.dog_api + r).json()
         return data['message']
 
     def get_cat_facts(self, limit: int = 10) -> List[Dict]:
 
         r = f"/facts?limit={limit}"
-        data = requests.get(self.cat_facts_api+r).json()
+        data = requests.get(self.cat_facts_api + r).json()
         return data['data']
         # TODO: Implémenter un système de cache
 
     def generate_animal_personality(self) -> Dict[str, any]:
 
-        traits = ['friendly', 'energetic', 'calm', 'playful', 'independent', 'social', 'trainable', 'protective', 'affectionate', 'curious']
-        profile = {}
-        for trait in traits:
-            profile[trait] = random.randint(1, 10)
-        return profile
-        """
-        Génère une personnalité aléatoire pour un animal
+        traits = {
+            'friendly' :random.randint(1,10),
+            'energetic' :random.randint(1,10),
+            'calm' :random.randint(1,10),
+            'playful' :random.randint(1,10),
+            'independent' :random.randint(1,10),
+            'social' :random.randint(1,10),
+            'trainable' :random.randint(1,10),
+            'protective' :random.randint(1,10),
+            'affectionate' :random.randint(1,10),
+            'curious' :random.randint(1,10)
+        }
 
-        À COMPLÉTER:
-        - Créer des traits: friendly, energetic, calm, playful, etc.
-        - Générer des scores de 1 à 10 pour chaque trait
-        - Calculer un profil global (actif, calme, social, etc.)
-        """
-        # TODO: Implémenter la génération de personnalité
-        pass
+        profile = {
+            'activity_level': self.calculate_activity_level(traits),
+            'sociability': self.calculate_sociability(traits),
+            'behavioral_profile': self.calculate_behavioral_profile(traits),
+            'ideal_home': self.calculate_ideal_home(traits)
+        }
+
+        return {
+            'traits': traits,
+            'profile': profile
+        }
+
+    def calculate_activity_level(self, traits):
+        score = (traits['energetic'] + traits['playful']) / 2
+
+        if score >= 8:
+            return "Très actif - besoin d'exercice intense"
+        elif score >= 6:
+            return "Actif - aime les promenades quotidiennes"
+        elif score >= 4:
+            return "Modérément actif - aime les jeux modérés, et les promenades occasionnelles"
+        else:
+            return "Calme - Activité minimale"
+
+    def calculate_sociability(self, traits):
+        human_social = (traits['friendly'] + traits['affectionate']) / 2
+        animal_social = traits['social']
+
+        if human_social >= 7 and animal_social >= 7:
+            return "Très sociable - adore tout le monde"
+        elif human_social >= 7 and animal_social < 5:
+            return "Centré humain - préfère les humains"
+        elif human_social < 5 and animal_social >= 7:
+            return "Centré animal - préfère les autres animaux"
+        elif traits['independent'] >= 7:
+            return "Indépendant - aime être seul"
+        else:
+            return "Equilibré - sociable avec les humains et les animaux, s'adapte à son environnement"
+
+    def calculate_behavioral_profile(self, traits):
+        if traits['trainable'] >= 8 and traits['calm'] >= 6:
+            return "Élève parfait"
+        elif traits['protective'] >= 8:
+            return "Gardien naturel"
+        elif traits['playful'] >= 8 and traits['curious'] >= 7:
+            return "Clown explorateur"
+        elif traits['calm'] >= 8 and traits['affectionate'] >= 7:
+            return "Câlin zen"
+        elif traits['independent'] >= 8:
+            return "Esprit libre"
+        else:
+            return "Personnalité équilibrée"
+
+    def calculate_ideal_home(self, traits):
+        """Détermine le foyer idéal basé sur la personnalité"""
+        if traits['energetic'] >= 8:
+            return "Famille active avec jardin"
+        elif traits['calm'] >= 8 and traits['friendly'] >= 7:
+            return "Parfait pour seniors ou appartement"
+        elif traits['playful'] >= 8 and traits['social'] >= 7:
+            return "Famille avec enfants"
+        elif traits['independent'] >= 8:
+            return "Personne travaillant beaucoup"
+        elif traits['protective'] >= 8:
+            return "Maison à surveiller"
+        else:
+            return "S'adapte à tout environnement"
 
 
 class AnimalDataGenerator:
@@ -110,6 +175,7 @@ class AnimalDataGenerator:
         """
         # TODO: Implémenter les caractéristiques
         pass
+
 
 a = AnimalAPIClient()
 print(a.generate_animal_personality())
